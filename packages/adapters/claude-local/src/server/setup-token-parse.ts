@@ -191,6 +191,9 @@ const COPY_HINT_LINE_RE = /^Hold\s+Shift\s+while\s+selecting\s+to\s+use\s+your\s
 // preamble cannot bind.
 const MAX_PREAMBLE_TO_URL_GAP = 512;
 
+// The opaque query of the short sign-in link: one URL-safe id, no key=value pairs.
+const OPAQUE_QUERY_RE = /^\?[A-Za-z0-9_-]{16,256}$/;
+
 // The maximum number of consecutive physical lines that the parser joins to
 // reassemble a wrapped plain-text URL. The `claude` 2.1.19 CLI wraps the URL at
 // the terminal width with no space at the wrap, so the parser joins a bounded
@@ -340,6 +343,9 @@ function validateAuthUrl(candidate: string): string | null {
   if (parsed.port !== "" || parsed.hash !== "") return null;
   const pair = `${parsed.origin}${parsed.pathname}`;
   if (!SETUP_TOKEN_AUTH_URLS.includes(pair as (typeof SETUP_TOKEN_AUTH_URLS)[number])) return null;
+  // Claude Code 2.1.33x prints an opaque short link (`/oauth/authorize?<id>`) instead of the full
+  // PKCE query; accept that one shape too. The CLI still holds the PKCE state and checks the code.
+  if (OPAQUE_QUERY_RE.test(parsed.search)) return candidate;
   if (!hasValidQuery(parsed)) return null;
   return candidate;
 }

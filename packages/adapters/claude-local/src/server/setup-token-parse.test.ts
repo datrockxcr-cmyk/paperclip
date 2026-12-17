@@ -694,3 +694,15 @@ describe("parseSetupTokenCredential", () => {
     expect(fixture).toContain(SETUP_TOKEN_PREFIX);
   });
 });
+
+describe("parseSetupTokenPrompt short sign-in link (claude 2.1.334)", () => {
+  it("accepts an opaque /oauth/authorize?<id> link", () => {
+    const url = "https://claude.ai/oauth/authorize?I4wmgsq_-fAHdYSp9plLDQAQg5yn9XUKpFt5S90sxP3k";
+    const out = `Browser didn't open? Use the url below to sign in (c to copy)\n\n${url}\n\nPaste code here if prompted >\n`;
+    expect(parseSetupTokenPrompt(out)?.url).toBe(url);
+  });
+  it("still rejects a short link that carries key=value pairs", () => {
+    const out = "Use the url below to sign in\n\nhttps://claude.ai/oauth/authorize?foo=bar\n\nPaste code here if prompted >\n";
+    expect(parseSetupTokenPrompt(out)).toBeNull();
+  });
+});
