@@ -62,6 +62,7 @@ const ProductionLayout = lazy(() => import("./components/Layout.production").the
 const TaskChatLab = lazy(() => import("./pages/TaskChatLab").then((module) => ({ default: module.TaskChatLab })));
 const loadIssues = () => import("./pages/Issues").then((module) => ({ default: module.Issues }));
 const Issues = lazy(loadIssues);
+const TaskGraph = lazy(() => import("./pages/TaskGraph").then((module) => ({ default: module.TaskGraph })));
 let issueDetailLoad: Promise<{ default: typeof import("./pages/IssueDetail").IssueDetail }> | undefined;
 const loadIssueDetail = () =>
   (issueDetailLoad ??= import("./pages/IssueDetail").then((module) => ({ default: module.IssueDetail })));
@@ -322,6 +323,7 @@ function boardRoutes(streamlinedUiEnabled: boolean, combinedInboxTasksEnabled: b
         <Route path="workspaces" element={<Workspaces />} />
       </Route>
       <Route path="issues" element={<Issues />} />
+      <Route path="graph" element={<TaskGraph />} />
       <Route path="tasks" element={<Navigate to="/issues" replace />} />
       <Route path="search" element={<Search />} />
       {mergedTasks ? (
